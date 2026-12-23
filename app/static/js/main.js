@@ -4,15 +4,19 @@
 
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Initialize Bootstrap Tooltips
-    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-    tooltipTriggerList.map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+    if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(el => new bootstrap.Tooltip(el));
+    }
 
     // 2. Auto-dismiss Flash Alerts after 5 seconds
     const alerts = document.querySelectorAll('.alert-dismissible');
-    alerts.forEach(alert => {
+    alerts.forEach(alertEl => {
         setTimeout(() => {
-            const bsAlert = new bootstrap.Alert(alert);
-            bsAlert.close();
+            if (typeof bootstrap !== 'undefined' && bootstrap.Alert) {
+                const bsAlert = bootstrap.Alert.getOrCreateInstance(alertEl);
+                bsAlert.close();
+            }
         }, 5000);
     });
 
@@ -30,7 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 4. Quick Table Search Filter
     const quickSearchInput = document.getElementById('tableQuickSearch');
     if (quickSearchInput) {
-        quickSearchInput.addEventListener('keyup', function() {
+        quickSearchInput.addEventListener('keyup', function () {
             const value = this.value.toLowerCase();
             const tableRows = document.querySelectorAll('.table-searchable tbody tr');
             tableRows.forEach(row => {
@@ -40,14 +44,86 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 5. Sidebar Toggle for Mobile
+    // 5. Collapsible Left Sidebar (Desktop) & Responsive Drawer (Mobile)
+    const appWrapper = document.getElementById('app-wrapper');
     const sidebarToggle = document.getElementById('sidebarToggle');
-    const sidebar = document.getElementById('sidebar');
-    if (sidebarToggle && sidebar) {
-        sidebarToggle.addEventListener('click', () => {
-            sidebar.classList.toggle('d-none');
+    const sidebarCloseBtn = document.getElementById('sidebarCloseBtn');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+    const STORAGE_KEY = 'oms_sidebar_collapsed';
+    const DESKTOP_BP = 992;
+
+    const isDesktop = () => window.innerWidth >= DESKTOP_BP;
+
+    // Restore saved desktop sidebar preference
+    if (appWrapper && isDesktop()) {
+        try {
+            if (localStorage.getItem(STORAGE_KEY) === 'true') {
+                appWrapper.classList.add('sidebar-collapsed');
+            }
+        } catch (err) {
+            // ignore storage errors in restricted browsing modes
+        }
+    }
+
+    const updateToggleAria = () => {
+        if (!sidebarToggle || !appWrapper) return;
+        const expanded = isDesktop()
+            ? !appWrapper.classList.contains('sidebar-collapsed')
+            : appWrapper.classList.contains('sidebar-mobile-open');
+        sidebarToggle.setAttribute('aria-expanded', String(expanded));
+    };
+
+    const closeMobileDrawer = () => {
+        if (appWrapper) {
+            appWrapper.classList.remove('sidebar-mobile-open');
+            document.body.style.overflow = '';
+            updateToggleAria();
+        }
+    };
+
+    if (sidebarToggle && appWrapper) {
+        sidebarToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (isDesktop()) {
+                appWrapper.classList.toggle('sidebar-collapsed');
+                try {
+                    localStorage.setItem(STORAGE_KEY, appWrapper.classList.contains('sidebar-collapsed'));
+                } catch (err) {
+                    // ignore storage errors
+                }
+            } else {
+                const willOpen = !appWrapper.classList.contains('sidebar-mobile-open');
+                appWrapper.classList.toggle('sidebar-mobile-open', willOpen);
+                document.body.style.overflow = willOpen ? 'hidden' : '';
+            }
+            updateToggleAria();
         });
     }
+
+    if (sidebarCloseBtn) {
+        sidebarCloseBtn.addEventListener('click', closeMobileDrawer);
+    }
+
+    if (sidebarBackdrop) {
+        sidebarBackdrop.addEventListener('click', closeMobileDrawer);
+    }
+
+    // Close mobile drawer when pressing Escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && appWrapper && appWrapper.classList.contains('sidebar-mobile-open')) {
+            closeMobileDrawer();
+        }
+    });
+
+    // Clean up mobile drawer state if viewport resizes to desktop
+    window.addEventListener('resize', () => {
+        if (isDesktop() && appWrapper && appWrapper.classList.contains('sidebar-mobile-open')) {
+            closeMobileDrawer();
+        }
+        updateToggleAria();
+    });
+
+    updateToggleAria();
 });
 
 // JSON Modal Viewer for Audit Logs

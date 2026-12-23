@@ -135,3 +135,89 @@ def create_invoice():
         return redirect(url_for('finance.index'))
 
     return render_template('finance/create_invoice.html', form=form)
+
+
+@finance_bp.route('/expenses/<int:exp_id>/approve', methods=['POST'])
+@login_required
+def approve_expense(exp_id):
+    user = get_current_user()
+    role = get_user_role(user)
+    dept_code = user.employee.department.code if user.employee and user.employee.department else ''
+
+    if role not in ['super_admin', 'hr_manager'] and dept_code != 'FIN':
+        flash('Access Denied: Only Super Admin, HR Manager, or Finance personnel can approve expense claims.', 'danger')
+        return redirect(url_for('finance.index'))
+
+    expense = Expense.get_active_or_404(exp_id)
+    action = request.form.get('action', '').strip()
+    if action not in ['Approved', 'Rejected']:
+        flash('Invalid expense approval action.', 'warning')
+        return redirect(url_for('finance.index'))
+
+    old_status = expense.expense_status
+    expense.expense_status = action
+    expense.updated_by = user.id
+
+    approval = ExpenseApproval(
+        expense_id=expense.id,
+        approver_id=user.employee.id if user.employee else None,
+        action=action,
+        comments=request.form.get('comments', '').strip() or None,
+        action_at=utc_now(),
+        created_by=user.id,
+        updated_by=user.id
+    )
+    db.session.add(approval)
+    db.session.commit()
+
+    log_audit('UPDATE', 'expenses', expense.id, {'status': old_status}, {'status': action})
+    flash(f'Expense claim "{expense.title}" marked as {action}.', 'success' if action == 'Approved' else 'warning')
+    return redirect(url_for('finance.index'))
+
+
+@finance_bp.route('/invoices/<int:inv_id>/payment', methods=['POST'])
+@login_required
+def record_payment(inv_id):
+    user = get_current_user()
+    role = get_user_role(user)
+    dept_code = user.employee.department.code if user.employee and user.employee.department else ''
+
+    if role not in ['super_admin', 'hr_manager'] and dept_code != 'FIN':
+        flash('Access Denied: Only Super Admin, HR Manager, or Finance personnel can record payments.', 'danger')
+        return redirect(url_for('finance.index'))
+
+    invoice = Invoice.get_active_or_404(inv_id)
+    raw_amount = request.form.get('amount', '0').strip()
+    try:
+        amount = Decimal(raw_amount)
+    except Exception:
+        flash('Invalid payment amount entered.', 'danger')
+        return redirect(url_for('finance.index'))
+
+    if amount <= 0:
+        flash('Payment amount must be greater than zero.', 'warning')
+        return redirect(url_for('finance.index'))
+
+    payment = Payment(
+        invoice_id=invoice.id,
+        amount=amount,
+        payment_date=date.today(),
+        payment_method=request.form.get('payment_method', 'Bank Transfer').strip(),
+        reference_number=request.form.get('transaction_ref', '').strip() or None,
+        created_by=user.id,
+        updated_by=user.id
+    )
+    db.session.add(payment)
+
+    invoice.amount_paid = (invoice.amount_paid or Decimal('0.00')) + amount
+    if invoice.amount_paid >= invoice.total_amount:
+        invoice.payment_status = 'Paid'
+        invoice.invoice_status = 'Paid'
+    else:
+        invoice.payment_status = 'Partially-Paid'
+    invoice.updated_by = user.id
+
+    db.session.commit()
+    log_audit('CREATE', 'payments', payment.id, None, {'invoice_id': invoice.id, 'amount': str(amount)})
+    flash(f'Payment of ${amount:,.2f} recorded for invoice {invoice.invoice_number}.', 'success')
+    return redirect(url_for('finance.index'))

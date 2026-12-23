@@ -160,7 +160,7 @@ Current Status:
 - Status: {task.task_status}
 - Priority: {task.priority}
 - Deadline: {deadline}
-- Progress: {task.progress_percentage}%
+- Progress: {task.completion_percentage}%
 
 View the full task details and updates here:
 {app_url}/tasks/{task.id}

@@ -151,7 +151,7 @@ def forgot_password():
                 f"To reset your password, visit the link below:\n{reset_url}\n\n"
                 f"This link expires in 30 minutes. If you did not make this request, you can safely ignore this email."
             )
-            send_email_notification(to_email=user.email, subject=subject, body=body)
+            send_email_notification(to_email=user.email, subject=subject, body_text=body)
 
         flash('If your email is registered in our system, password reset instructions have been dispatched.', 'info')
         return redirect(url_for('auth.login'))

@@ -157,8 +157,7 @@
                                 {% endfor %}
                             </optgroup>
                             <optgroup label="Staff / Employees">
-                                {% for u in all_users if u.primary_role not in ['Super Admin', 'HR Manager', 'Department
-                                Manager'] %}
+                                {% for u in all_users if u.primary_role not in ['Super Admin', 'HR Manager', 'Department Manager'] %}
                                 <option value="{{ u.id }}">{{ u.full_name }} ({{ u.employee.department.name if
                                     u.employee and u.employee.department else 'Staff' }})</option>
                                 {% endfor %}

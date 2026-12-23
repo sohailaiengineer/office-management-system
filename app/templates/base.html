@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Office Management System{% endblock %} — OMS Enterprise</title>
-    
+
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <!-- Custom Enterprise Stylesheet -->
+    <!-- Custom Enterprise White Theme Stylesheet -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
@@ -17,14 +17,27 @@
 </head>
 <body>
     <div id="app-wrapper">
-        <!-- Sidebar Navigation -->
-        <aside id="sidebar">
-            <a href="{{ url_for('dashboard.index') }}" class="sidebar-brand">
-                <i class="bi bi-buildings-fill"></i>
-                <span>OMS Enterprise</span>
-            </a>
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebarBackdrop" aria-hidden="true"></div>
 
-            <div class="sidebar-menu">
+        <!-- Left White Corporate Sidebar -->
+        <aside id="sidebar" aria-label="Primary Navigation">
+            <div class="sidebar-brand">
+                <a href="{{ url_for('dashboard.index') }}" class="sidebar-brand-link">
+                    <span class="sidebar-brand-icon">
+                        <i class="bi bi-buildings-fill"></i>
+                    </span>
+                    <span>
+                        OMS Enterprise
+                        <span class="sidebar-brand-sub">Corporate Workspace</span>
+                    </span>
+                </a>
+                <button type="button" class="sidebar-close-mobile d-lg-none" id="sidebarCloseBtn" aria-label="Close sidebar">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-menu">
                 {# ============================================================== #}
                 {# 1. SUPER ADMIN / ADMIN SIDEBAR                                 #}
                 {# ============================================================== #}
@@ -72,7 +85,7 @@
                         </a>
                     </div>
 
-                    <div class="nav-header">Operations & Projects</div>
+                    <div class="nav-header">Operations & Finance</div>
                     <div class="nav-item">
                         <a href="{{ url_for('projects.index') }}" class="nav-link-custom {% if request.blueprint == 'projects' %}active{% endif %}">
                             <i class="bi bi-kanban-fill"></i>
@@ -89,6 +102,12 @@
                         <a href="{{ url_for('clients.index') }}" class="nav-link-custom {% if request.blueprint == 'clients' %}active{% endif %}">
                             <i class="bi bi-briefcase-fill"></i>
                             <span>Client CRM</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="{{ url_for('finance.index') }}" class="nav-link-custom {% if request.blueprint == 'finance' %}active{% endif %}">
+                            <i class="bi bi-bank2"></i>
+                            <span>Finance & Invoicing</span>
                         </a>
                     </div>
                     <div class="nav-item">
@@ -112,15 +131,27 @@
                         </a>
                     </div>
                     <div class="nav-item">
-                        <a href="{{ url_for('reports.index') }}" class="nav-link-custom {% if request.blueprint == 'reports' %}active{% endif %}">
-                            <i class="bi bi-bar-chart-line-fill"></i>
-                            <span>Reports & Analytics</span>
+                        <a href="{{ url_for('communication.notifications') }}" class="nav-link-custom {% if request.blueprint == 'communication' and request.endpoint == 'communication.notifications' %}active{% endif %}">
+                            <i class="bi bi-bell-fill"></i>
+                            <span>Notifications</span>
+                            {% if unread_notifications_count > 0 %}
+                                <span class="badge bg-primary rounded-pill ms-auto">{{ unread_notifications_count }}</span>
+                            {% endif %}
                         </a>
                     </div>
                     <div class="nav-item">
                         <a href="{{ url_for('communication.messages') }}" class="nav-link-custom {% if request.blueprint == 'communication' and request.endpoint == 'communication.messages' %}active{% endif %}">
                             <i class="bi bi-chat-dots-fill"></i>
                             <span>Direct Messaging</span>
+                            {% if unread_messages_count > 0 %}
+                                <span class="badge bg-primary rounded-pill ms-auto">{{ unread_messages_count }}</span>
+                            {% endif %}
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="{{ url_for('reports.index') }}" class="nav-link-custom {% if request.blueprint == 'reports' %}active{% endif %}">
+                            <i class="bi bi-bar-chart-line-fill"></i>
+                            <span>Reports & Analytics</span>
                         </a>
                     </div>
 
@@ -257,6 +288,9 @@
                         <a href="{{ url_for('communication.messages') }}" class="nav-link-custom {% if request.blueprint == 'communication' and request.endpoint == 'communication.messages' %}active{% endif %}">
                             <i class="bi bi-chat-left-text-fill"></i>
                             <span>Direct Messaging</span>
+                            {% if unread_messages_count > 0 %}
+                                <span class="badge bg-primary rounded-pill ms-auto">{{ unread_messages_count }}</span>
+                            {% endif %}
                         </a>
                     </div>
 
@@ -320,6 +354,12 @@
                             <span>Assign Tasks</span>
                         </a>
                     </div>
+                    <div class="nav-item">
+                        <a href="{{ url_for('finance.index') }}" class="nav-link-custom {% if request.blueprint == 'finance' %}active{% endif %}">
+                            <i class="bi bi-receipt"></i>
+                            <span>Department Expenses</span>
+                        </a>
+                    </div>
 
                     <div class="nav-header">Communication & Team</div>
                     <div class="nav-item">
@@ -347,6 +387,9 @@
                         <a href="{{ url_for('communication.messages') }}" class="nav-link-custom {% if request.blueprint == 'communication' and request.endpoint == 'communication.messages' %}active{% endif %}">
                             <i class="bi bi-chat-left-text-fill"></i>
                             <span>Direct Messaging</span>
+                            {% if unread_messages_count > 0 %}
+                                <span class="badge bg-primary rounded-pill ms-auto">{{ unread_messages_count }}</span>
+                            {% endif %}
                         </a>
                     </div>
 
@@ -402,15 +445,21 @@
                         </a>
                     </div>
 
-                    <div class="nav-header">Compensation</div>
+                    <div class="nav-header">Compensation & Docs</div>
                     <div class="nav-item">
                         <a href="{{ url_for('payroll.index') }}" class="nav-link-custom {% if request.blueprint == 'payroll' %}active{% endif %}">
                             <i class="bi bi-receipt-cutoff"></i>
                             <span>My Salary Slips</span>
                         </a>
                     </div>
+                    <div class="nav-item">
+                        <a href="{{ url_for('documents.index') }}" class="nav-link-custom {% if request.blueprint == 'documents' %}active{% endif %}">
+                            <i class="bi bi-folder2-open"></i>
+                            <span>Documents</span>
+                        </a>
+                    </div>
 
-                    <div class="nav-header">Communication & Security</div>
+                    <div class="nav-header">Communication</div>
                     <div class="nav-item">
                         <a href="{{ url_for('communication.announcements') }}" class="nav-link-custom {% if request.blueprint == 'communication' and request.endpoint == 'communication.announcements' %}active{% endif %}">
                             <i class="bi bi-megaphone-fill"></i>
@@ -430,35 +479,38 @@
                         <a href="{{ url_for('communication.messages') }}" class="nav-link-custom {% if request.blueprint == 'communication' and request.endpoint == 'communication.messages' %}active{% endif %}">
                             <i class="bi bi-chat-left-text-fill"></i>
                             <span>Direct Messaging</span>
+                            {% if unread_messages_count > 0 %}
+                                <span class="badge bg-primary rounded-pill ms-auto">{{ unread_messages_count }}</span>
+                            {% endif %}
                         </a>
                     </div>
                 {% endif %}
-            </div>
+            </nav>
 
             <!-- Sidebar User Profile Footer -->
             <div class="sidebar-footer">
                 <div class="d-flex align-items-center gap-2">
-                    <div class="rounded-circle {% if user_role == 'super_admin' %}bg-danger{% elif user_role == 'hr_manager' %}bg-success{% elif user_role == 'dept_manager' %}bg-primary{% else %}bg-info text-dark{% endif %} text-white d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; font-weight: 700;">
+                    <div class="sidebar-user-avatar {% if user_role == 'super_admin' %}bg-primary-subtle text-primary border border-primary-subtle{% elif user_role == 'hr_manager' %}bg-success-subtle text-success border border-success-subtle{% elif user_role == 'dept_manager' %}bg-info-subtle text-info border border-info-subtle{% else %}bg-secondary-subtle text-dark border border-secondary-subtle{% endif %}">
                         {{ session.get('full_name', 'U')[0] }}
                     </div>
                     <div class="flex-grow-1 overflow-hidden">
-                        <div class="text-white text-truncate fw-semibold small">{{ session.get('full_name', 'User') }}</div>
+                        <div class="text-dark text-truncate fw-semibold small">{{ session.get('full_name', 'User') }}</div>
                         <div class="text-truncate" style="font-size: 0.72rem;">
                             {% if user_role == 'super_admin' %}
-                                <span class="text-danger fw-bold"><i class="bi bi-shield-fill-check me-1"></i>Super Admin</span>
+                                <span class="text-primary fw-semibold"><i class="bi bi-shield-fill-check me-1"></i>Super Admin</span>
                             {% elif user_role == 'hr_manager' %}
-                                <span class="text-success fw-bold"><i class="bi bi-person-badge me-1"></i>HR Manager</span>
+                                <span class="text-success fw-semibold"><i class="bi bi-person-badge me-1"></i>HR Manager</span>
                             {% elif user_role == 'dept_manager' %}
-                                <span class="text-info fw-bold"><i class="bi bi-building me-1"></i>Dept Manager</span>
+                                <span class="text-info fw-semibold"><i class="bi bi-building me-1"></i>Dept Manager</span>
                                 {% if managed_department %}
                                     <div class="text-muted text-truncate" style="font-size: 0.68rem;">{{ managed_department.name }}</div>
                                 {% endif %}
                             {% else %}
-                                <span class="text-info"><i class="bi bi-person me-1"></i>Employee</span>
+                                <span class="text-secondary fw-medium"><i class="bi bi-person me-1"></i>Employee</span>
                             {% endif %}
                         </div>
                     </div>
-                    <a href="{{ url_for('auth.logout') }}" class="text-secondary hover-white" title="Logout">
+                    <a href="{{ url_for('auth.logout') }}" class="sidebar-logout-btn" title="Sign Out" aria-label="Sign Out">
                         <i class="bi bi-box-arrow-right fs-5"></i>
                     </a>
                 </div>
@@ -467,37 +519,46 @@
 
         <!-- Main Content Area -->
         <main id="main-content">
-            <!-- Top Navbar -->
-            <header class="top-navbar d-flex align-items-center justify-content-between">
-                <div class="d-flex align-items-center gap-3">
-                    <button class="btn btn-sm btn-light d-md-none border" id="sidebarToggle">
+            <!-- Top White Navbar -->
+            <header class="top-navbar d-flex align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-3 min-w-0">
+                    <!-- Persistent Hamburger Toggle (Desktop Collapse + Mobile Drawer) -->
+                    <button type="button" class="sidebar-toggle-btn" id="sidebarToggle" aria-label="Toggle navigation sidebar" aria-controls="sidebar" aria-expanded="true" title="Toggle Menu">
                         <i class="bi bi-list fs-5"></i>
                     </button>
-                    <div class="d-none d-sm-block">
-                        <h6 class="mb-0 fw-bold">{% block page_title %}Enterprise Console{% endblock %}</h6>
-                        <small class="text-muted">
+                    <div class="overflow-hidden">
+                        <h6 class="mb-0 fw-bold text-dark text-truncate">{% block page_title %}Enterprise Console{% endblock %}</h6>
+                        <small class="text-muted d-none d-sm-inline-flex align-items-center gap-2">
                             {% if user_role == 'super_admin' %}
-                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Super Admin Console</span>
+                                <span class="badge-soft-primary">Super Admin Console</span>
                             {% elif user_role == 'hr_manager' %}
-                                <span class="badge bg-success-subtle text-success border border-success-subtle">HR Management Console</span>
+                                <span class="badge-soft-success">HR Management Console</span>
                             {% elif user_role == 'dept_manager' %}
-                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
-                                    {{ managed_department.name if managed_department else 'Department' }} Manager Console
-                                </span>
+                                <span class="badge-soft-info">{{ managed_department.name if managed_department else 'Department' }} Manager</span>
                             {% else %}
-                                <span class="badge bg-info-subtle text-info border border-info-subtle">Employee Self-Service Portal</span>
+                                <span class="badge-soft-secondary">Employee Portal</span>
                             {% endif %}
-                            &bull; OMS Enterprise
+                            <span class="text-muted">&bull; OMS Enterprise</span>
                         </small>
                     </div>
                 </div>
 
-                <div class="d-flex align-items-center gap-3">
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <!-- Direct Messages Quick Icon -->
+                    <a href="{{ url_for('communication.messages') }}" class="navbar-icon-btn position-relative d-none d-sm-inline-flex" title="Messages" aria-label="Messages">
+                        <i class="bi bi-chat-dots"></i>
+                        {% if unread_messages_count > 0 %}
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary" style="font-size: 0.6rem;">
+                                {{ unread_messages_count }}
+                            </span>
+                        {% endif %}
+                    </a>
+
                     <!-- Notifications Pill -->
-                    <a href="{{ url_for('communication.notifications') }}" class="btn btn-sm btn-light border position-relative" title="Notifications">
+                    <a href="{{ url_for('communication.notifications') }}" class="navbar-icon-btn position-relative" title="Notifications" aria-label="Notifications">
                         <i class="bi bi-bell"></i>
                         {% if unread_notifications_count > 0 %}
-                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
                                 {{ unread_notifications_count }}
                                 <span class="visually-hidden">unread alerts</span>
                             </span>
@@ -506,24 +567,24 @@
 
                     <!-- User Profile Dropdown -->
                     <div class="dropdown">
-                        <button class="btn btn-sm btn-light border dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                        <button class="btn btn-sm bg-white border dropdown-toggle d-flex align-items-center gap-2 px-2 py-1" type="button" data-bs-toggle="dropdown" style="height: 38px;">
                             {% if user_role == 'super_admin' %}
-                                <span class="badge bg-danger text-uppercase">Admin</span>
+                                <span class="badge-soft-primary text-uppercase">Admin</span>
                             {% elif user_role == 'hr_manager' %}
-                                <span class="badge bg-success text-uppercase">HR</span>
+                                <span class="badge-soft-success text-uppercase">HR</span>
                             {% elif user_role == 'dept_manager' %}
-                                <span class="badge bg-primary text-uppercase">Manager</span>
+                                <span class="badge-soft-info text-uppercase">Manager</span>
                             {% else %}
-                                <span class="badge bg-info text-dark text-uppercase">Employee</span>
+                                <span class="badge-soft-secondary text-uppercase">Employee</span>
                             {% endif %}
-                            <span class="d-none d-md-inline fw-semibold">{{ session.get('full_name', 'User') }}</span>
+                            <span class="d-none d-md-inline fw-semibold text-dark small">{{ session.get('full_name', 'User') }}</span>
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border">
-                            <li><h6 class="dropdown-header">{{ session.get('email', '') }}</h6></li>
-                            <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}"><i class="bi bi-person me-2"></i>My Profile</a></li>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><h6 class="dropdown-header text-muted small">{{ session.get('email', '') }}</h6></li>
+                            <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}"><i class="bi bi-person me-2 text-primary"></i>My Profile</a></li>
                             {% if user_role == 'super_admin' %}
-                            <li><a class="dropdown-item" href="{{ url_for('system.settings') }}"><i class="bi bi-sliders me-2"></i>Settings</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('system.audit_logs') }}"><i class="bi bi-shield-lock me-2"></i>Audit Logs</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('system.settings') }}"><i class="bi bi-sliders me-2 text-secondary"></i>System Settings</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('system.audit_logs') }}"><i class="bi bi-shield-lock me-2 text-secondary"></i>Audit Logs</a></li>
                             {% endif %}
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li>
@@ -532,12 +593,12 @@
                 </div>
             </header>
 
-            <!-- Alerts Container -->
-            <div class="container-fluid px-4 pt-3">
+            <!-- Flash Alerts Container -->
+            <div class="container-fluid px-3 px-md-4 pt-3">
                 {% with messages = get_flashed_messages(with_categories=true) %}
                     {% if messages %}
                         {% for category, message in messages %}
-                            <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show shadow-sm d-flex align-items-center gap-2" role="alert">
+                            <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show shadow-sm d-flex align-items-center gap-2 mb-2" role="alert">
                                 {% if category == 'success' %}
                                     <i class="bi bi-check-circle-fill fs-5"></i>
                                 {% elif category == 'danger' or category == 'error' %}
@@ -548,7 +609,7 @@
                                     <i class="bi bi-info-circle-fill fs-5"></i>
                                 {% endif %}
                                 <div class="flex-grow-1">{{ message }}</div>
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                             </div>
                         {% endfor %}
                     {% endif %}
@@ -556,7 +617,7 @@
             </div>
 
             <!-- Page Body -->
-            <div class="container-fluid px-4 py-3">
+            <div class="container-fluid px-3 px-md-4 py-3 flex-grow-1">
                 {% block content %}{% endblock %}
             </div>
         </main>
@@ -564,17 +625,8 @@
 
     <!-- Bootstrap 5 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const toggleBtn = document.getElementById('sidebarToggle');
-            const sidebar = document.getElementById('sidebar');
-            if (toggleBtn && sidebar) {
-                toggleBtn.addEventListener('click', function() {
-                    sidebar.classList.toggle('show');
-                });
-            }
-        });
-    </script>
+    <!-- Enterprise Client JS (Sidebar Toggle, Tooltips, Alerts, Search) -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

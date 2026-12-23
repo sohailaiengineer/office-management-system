@@ -3,46 +3,46 @@
 {% block page_title %}Employee Self-Service Portal{% endblock %}
 
 {% block content %}
-<!-- Employee Welcome Banner & Bio Card -->
-<div class="card-enterprise p-4 mb-4 bg-gradient" style="background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%); color: white; border: none;">
+<!-- Employee Welcome Banner & Bio Card (White Corporate Theme) -->
+<div class="hero-banner-white accent-employee">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
         <div class="d-flex align-items-center gap-3">
-            <div class="rounded-circle bg-white text-teal d-flex align-items-center justify-content-center shadow-sm" style="width: 56px; height: 56px; font-size: 1.5rem; font-weight: 700; color: #0f766e;">
+            <div class="rounded-3 bg-primary-subtle text-primary border border-primary-subtle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 54px; height: 54px; font-size: 1.3rem; font-weight: 700;">
                 {{ emp.user.first_name[0] }}{{ emp.user.last_name[0] }}
             </div>
             <div>
-                <div class="d-flex align-items-center gap-2 mb-1">
-                    <span class="badge bg-light text-dark px-2 py-1"><i class="bi bi-person-fill me-1"></i>Employee Portal</span>
-                    <span class="text-white-50 small">&bull; ID: <strong>{{ emp.emp_code }}</strong></span>
+                <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                    <span class="badge-soft-info"><i class="bi bi-person-fill me-1"></i>Employee Portal</span>
+                    <span class="text-muted small">&bull; ID: <strong>{{ emp.emp_code }}</strong></span>
                 </div>
-                <h4 class="fw-bold mb-0">Welcome back, {{ emp.user.first_name }}!</h4>
-                <div class="text-white-50 small mt-1">
-                    <span><i class="bi bi-briefcase me-1"></i>{{ emp.designation.title if emp.designation else 'Staff' }}</span> &bull; 
-                    <span><i class="bi bi-building me-1"></i>{{ emp.department.name if emp.department else 'General' }}</span> &bull; 
-                    <span><i class="bi bi-person-badge me-1"></i>Manager: {{ emp.manager.full_name if emp.manager else 'Executive Management' }}</span>
+                <h4 class="fw-bold text-dark mb-0">Welcome back, {{ emp.user.first_name }}!</h4>
+                <div class="text-secondary small mt-1">
+                    <span><i class="bi bi-briefcase me-1 text-primary"></i>{{ emp.designation.title if emp.designation else 'Staff' }}</span> &bull;
+                    <span><i class="bi bi-building me-1 text-primary"></i>{{ emp.department.name if emp.department else 'General' }}</span> &bull;
+                    <span><i class="bi bi-person-badge me-1 text-primary"></i>Manager: {{ emp.manager.full_name if emp.manager else 'Executive Management' }}</span>
                 </div>
             </div>
         </div>
 
         <!-- Attendance Punch In/Out Shortcut -->
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
             <form action="{{ url_for('attendance.punch') }}" method="POST">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                {% if today_attendance and today_attendance.clock_out %}
-                    <button type="button" class="btn btn-sm btn-light disabled">
-                        <i class="bi bi-check-circle-fill text-success me-1"></i> Completed For Today
+                {% if today_attendance and today_attendance.check_out %}
+                    <button type="button" class="btn btn-sm btn-outline-success disabled">
+                        <i class="bi bi-check-circle-fill me-1"></i> Completed For Today
                     </button>
-                {% elif today_attendance and today_attendance.clock_in %}
-                    <button type="submit" class="btn btn-sm btn-warning fw-bold text-dark shadow-sm">
+                {% elif today_attendance and today_attendance.check_in %}
+                    <button type="submit" class="btn btn-sm btn-warning fw-semibold text-dark">
                         <i class="bi bi-box-arrow-right me-1"></i> Clock Out
                     </button>
                 {% else %}
-                    <button type="submit" class="btn btn-sm btn-light fw-bold text-teal shadow-sm" style="color: #0f766e;">
+                    <button type="submit" class="btn btn-sm btn-primary fw-semibold">
                         <i class="bi bi-fingerprint me-1"></i> Clock In Now
                     </button>
                 {% endif %}
             </form>
-            <a href="{{ url_for('leaves.apply') }}" class="btn btn-sm btn-outline-light">
+            <a href="{{ url_for('leaves.apply') }}" class="btn btn-sm btn-outline-secondary">
                 <i class="bi bi-calendar-plus me-1"></i> Apply Leave
             </a>
         </div>

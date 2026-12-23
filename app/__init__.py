@@ -34,6 +34,25 @@ def create_app(config_name=None):
             return redirect(url_for('dashboard.index'))
         return redirect(url_for('auth.login'))
 
+    # Lightweight health check for deployment verification (no sensitive data exposed)
+    @app.route('/health')
+    def health():
+        from flask import jsonify
+        from sqlalchemy import text
+        db_status = 'unknown'
+        try:
+            db.session.execute(text('SELECT 1'))
+            db_status = 'connected'
+        except Exception:
+            db.session.rollback()
+            db_status = 'disconnected'
+        return jsonify({
+            'status': 'ok',
+            'app': 'OMS Enterprise',
+            'version': '2.0.0',
+            'database': db_status
+        }), 200
+
     # Global context processors for templates
     @app.context_processor
     def inject_global_data():
@@ -44,30 +63,33 @@ def create_app(config_name=None):
         unread_messages_count = 0
         pending_leaves_count = 0
 
-        user_id = session.get('user_id')
-        if user_id:
-            current_user = db.session.get(User, user_id)
-            if current_user:
-                from app.utils.decorators import get_user_role, get_managed_department
-                from app.models.communication import Notification, MessageRecipient
-                user_role = get_user_role(current_user)
-                managed_department = get_managed_department(current_user)
-                unread_notifications_count = Notification.active_query().filter_by(
-                    user_id=current_user.id, is_read=False
-                ).count()
-                unread_messages_count = MessageRecipient.active_query().filter_by(
-                    recipient_id=current_user.id, is_read=False
-                ).count()
+        try:
+            user_id = session.get('user_id')
+            if user_id:
+                current_user = db.session.get(User, user_id)
+                if current_user:
+                    from app.utils.decorators import get_user_role, get_managed_department
+                    from app.models.communication import Notification, MessageRecipient
+                    user_role = get_user_role(current_user)
+                    managed_department = get_managed_department(current_user)
+                    unread_notifications_count = Notification.active_query().filter_by(
+                        user_id=current_user.id, is_read=False
+                    ).count()
+                    unread_messages_count = MessageRecipient.active_query().filter_by(
+                        recipient_id=current_user.id, is_read=False
+                    ).count()
 
-                if user_role in ['super_admin', 'hr_manager']:
-                    pending_leaves_count = LeaveRequest.active_query().filter_by(approval_status='Pending').count()
-                elif user_role == 'dept_manager' and managed_department:
-                    dept_emp_ids = [e.id for e in managed_department.employees if not e.is_deleted]
-                    if dept_emp_ids:
-                        pending_leaves_count = LeaveRequest.active_query().filter(
-                            LeaveRequest.employee_id.in_(dept_emp_ids),
-                            LeaveRequest.approval_status == 'Pending'
-                        ).count()
+                    if user_role in ['super_admin', 'hr_manager']:
+                        pending_leaves_count = LeaveRequest.active_query().filter_by(approval_status='Pending').count()
+                    elif user_role == 'dept_manager' and managed_department:
+                        dept_emp_ids = [e.id for e in managed_department.employees if not e.is_deleted]
+                        if dept_emp_ids:
+                            pending_leaves_count = LeaveRequest.active_query().filter(
+                                LeaveRequest.employee_id.in_(dept_emp_ids),
+                                LeaveRequest.approval_status == 'Pending'
+                            ).count()
+        except Exception:
+            db.session.rollback()
 
         return {
             'current_user': current_user,

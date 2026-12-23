@@ -35,28 +35,28 @@ The **Enterprise Office Management System (OMS)** is a production-grade, secure,
 
 ```mermaid
 flowchart TD
-    subgraph Presentation_Layer["Presentation Tier (Client-Side & Templates)"]
-        UI["Bootstrap 5.3 Responsive Interface\nChart.js Data Visualizations\nJinja2 Template Inheritance (base.html)\nModern SaaS Aesthetics & Modals"]
+    subgraph Presentation_Layer["Presentation Tier (Client-Side and Templates)"]
+        UI["Bootstrap 5.3 Responsive Interface<br/>Chart.js Data Visualizations<br/>Jinja2 Template Inheritance (base.html)<br/>White Corporate SaaS Design System"]
     end
 
     subgraph Application_Layer["Application Tier (Flask Backend)"]
-        BP["17 Modular Flask Blueprints\n(Auth, Employees, Attendance, Leaves, Payroll, Projects, etc.)"]
-        Forms["Flask-WTF & CSRF Protection\nServer-side Field Validation & Sanitization"]
-        Services["Domain Services\n(AuditService, PayrollEngine, ReportEngine)"]
-        RBAC_Middleware["Role-Based Access Control Decorators\n(@login_required, @hr_or_admin, @manager_or_admin)"]
+        BP["17 Modular Flask Blueprints<br/>(Auth, Employees, Attendance, Leaves, Payroll, Projects, etc.)"]
+        Forms["Flask-WTF and CSRF Protection<br/>Server-side Field Validation and Sanitization"]
+        Services["Domain Services<br/>(AuditService, PayrollEngine, ReportEngine)"]
+        RBAC_Middleware["Role-Based Access Control Decorators<br/>(login_required, hr_or_admin, manager_or_admin)"]
     end
 
     subgraph Persistence_Layer["Data Tier (MySQL 8 / MariaDB Database)"]
-        ORM["SQLAlchemy 2.0 / Flask-SQLAlchemy 3.1\n(Declarative Mapping, AuditSoftDeleteMixin, Foreign Keys)"]
-        MySQL[("MySQL 8 / MariaDB Database\noms_db\n68 Normalized Relational Tables")]
+        ORM["SQLAlchemy 2.0 / Flask-SQLAlchemy 3.1<br/>(Declarative Mapping, AuditSoftDeleteMixin, Foreign Keys)"]
+        MySQL[("MySQL 8 / MariaDB<br/>oms_db (68 Tables)")]
     end
 
-    UI <-->|HTTP / HTML5 / REST / JSON| BP
+    UI <-->|"HTTP / HTML5 / JSON"| BP
     BP --> Forms
     BP --> Services
     BP --> RBAC_Middleware
     Services --> ORM
-    ORM <-->|PyMySQL Connection Pool| MySQL
+    ORM <-->|"PyMySQL Connection Pool"| MySQL
 ```
 
 ---

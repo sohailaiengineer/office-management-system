@@ -19,7 +19,7 @@
                     {% else %}
                         <span class="badge badge-soft-secondary">{{ task.priority }}</span>
                     {% endif %}
-                    <span class="badge bg-dark-subtle text-dark border">{{ task.task_status }}</span>
+                    <span class="badge-soft-secondary">{{ task.task_status }}</span>
                 </div>
                 <div class="d-flex align-items-center gap-2">
                     <a href="{{ url_for('tasks.index') }}" class="btn btn-sm btn-outline-secondary">

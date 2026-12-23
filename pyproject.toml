@@ -19,5 +19,5 @@ dependencies = [
 ]
 
 [tool.vercel]
-entrypoint = "run.py"
+entrypoint = "app:app"
 

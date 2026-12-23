@@ -230,8 +230,6 @@ def create():
 
     return render_template('employees/create.html', form=form)
 
-    return render_template('employees/create.html', form=form)
-
 
 @employees_bp.route('/<int:emp_id>')
 @login_required

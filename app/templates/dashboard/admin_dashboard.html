@@ -3,22 +3,22 @@
 {% block page_title %}Executive Operations Dashboard{% endblock %}
 
 {% block content %}
-<!-- Super Admin Welcome Banner -->
-<div class="card-enterprise p-4 mb-4 bg-gradient" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: white; border: none;">
+<!-- Super Admin Welcome Banner (White Corporate Theme) -->
+<div class="hero-banner-white accent-admin">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
         <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
-                <span class="badge bg-danger text-uppercase px-2 py-1"><i class="bi bi-shield-lock-fill me-1"></i>Super Admin</span>
-                <span class="text-secondary small">&bull; Enterprise Organization Command Center</span>
+            <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                <span class="badge-soft-primary text-uppercase"><i class="bi bi-shield-lock-fill me-1"></i>Super Admin</span>
+                <span class="text-muted small">&bull; Enterprise Organization Command Center</span>
             </div>
-            <h4 class="fw-bold mb-1">Welcome, {{ current_user.full_name }}</h4>
+            <h4 class="fw-bold text-dark mb-1">Welcome, {{ current_user.full_name }}</h4>
             <p class="text-secondary mb-0 small">Real-time enterprise overview across all organizational units, personnel, attendance, and financials.</p>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex gap-2 flex-wrap">
             <a href="{{ url_for('employees.create') }}" class="btn btn-sm btn-primary">
                 <i class="bi bi-person-plus-fill me-1"></i> Add Employee
             </a>
-            <a href="{{ url_for('projects.create') }}" class="btn btn-sm btn-outline-light">
+            <a href="{{ url_for('projects.create') }}" class="btn btn-sm btn-outline-secondary">
                 <i class="bi bi-plus-circle me-1"></i> New Project
             </a>
         </div>
