@@ -8,56 +8,118 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <style>
+        html {
+            height: auto;
+            min-height: 100%;
+            overflow-y: auto;
+        }
         body {
             background-color: #ffffff;
             background-image:
                 radial-gradient(circle at 12% 18%, rgba(37, 99, 235, 0.045) 0%, transparent 42%),
                 radial-gradient(circle at 88% 82%, rgba(37, 99, 235, 0.04) 0%, transparent 42%);
+            height: auto;
             min-height: 100vh;
+            min-height: 100dvh;
+            margin: 0;
+            padding: 0;
+            display: block;
+            overflow-x: hidden;
+            overflow-y: auto;
+            color: #0f172a;
+        }
+        .login-page-wrapper {
+            min-height: 100vh;
+            min-height: 100dvh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 1.5rem 1.25rem 1.75rem;
+        }
+        /* Top OMS Brand Bar — always visible above the card, never cropped */
+        .login-topbar {
+            width: 100%;
+            max-width: 960px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0 0.25rem 1.15rem;
+            flex-shrink: 0;
+        }
+        .login-brand-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: #0f172a;
+        }
+        .login-brand-link:hover {
+            color: #0f172a;
+        }
+        .brand-logo-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            border: 1px solid #1d4ed8;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+            box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.35);
+        }
+        .login-brand-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -0.025em;
+            line-height: 1.15;
+        }
+        .login-brand-subtitle {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 500;
+            color: #64748b;
+            line-height: 1.2;
+        }
+        /* Safe vertical centering container: flex-shrink: 0 prevents top cropping on short screens */
+        .login-center-area {
+            width: 100%;
+            max-width: 960px;
+            flex: 1 0 auto;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 2rem 1rem;
-            color: #0f172a;
+            padding: 0.35rem 0;
         }
         .login-shell {
             background: #ffffff;
             border: 1px solid #e2e8f0;
             border-radius: 18px;
             box-shadow: 0 20px 50px -18px rgba(15, 23, 42, 0.1), 0 4px 12px -4px rgba(15, 23, 42, 0.04);
-            max-width: 960px;
             width: 100%;
-            overflow: hidden;
+            max-width: 960px;
         }
         .login-brand-panel {
             background-color: #f8fafc;
             border-right: 1px solid #e2e8f0;
-            padding: 3.25rem 2.75rem;
+            border-top-left-radius: 17px;
+            border-bottom-left-radius: 17px;
+            padding: 2.5rem 2.35rem;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
         }
         .login-form-panel {
             background-color: #ffffff;
-            padding: 3.25rem 3rem;
-        }
-        @media (max-width: 991.98px) {
-            .login-form-panel {
-                padding: 2.25rem 1.75rem;
-            }
-        }
-        .brand-logo-box {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            background-color: #eff6ff;
-            border: 1px solid #bfdbfe;
-            color: #2563eb;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.35rem;
-            flex-shrink: 0;
+            border-top-right-radius: 17px;
+            border-bottom-right-radius: 17px;
+            padding: 2.5rem 2.75rem;
         }
         .feature-row {
             display: flex;
@@ -77,10 +139,16 @@
             flex-shrink: 0;
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
         }
+        .login-input-group {
+            border-radius: 8px;
+            transition: box-shadow 0.2s ease;
+        }
         .login-input-group .input-group-text {
             background-color: #ffffff;
             border: 1px solid #cbd5e1;
             border-right: none;
+            border-top-left-radius: 8px;
+            border-bottom-left-radius: 8px;
             color: #64748b;
             padding-left: 0.9rem;
             padding-right: 0.5rem;
@@ -94,6 +162,10 @@
             color: #0f172a;
             background-color: #ffffff;
         }
+        .login-input-group .form-control:last-child {
+            border-top-right-radius: 8px;
+            border-bottom-right-radius: 8px;
+        }
         .login-input-group .form-control:focus {
             box-shadow: none;
             border-color: #2563eb;
@@ -105,12 +177,13 @@
         }
         .login-input-group:focus-within {
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
-            border-radius: 8px;
         }
         .toggle-pw-btn {
             background-color: #ffffff;
             border: 1px solid #cbd5e1;
             border-left: none;
+            border-top-right-radius: 8px;
+            border-bottom-right-radius: 8px;
             color: #64748b;
             padding: 0 0.85rem;
         }
@@ -139,150 +212,209 @@
         .btn-login-submit:active {
             transform: translateY(0);
         }
+        .login-footer {
+            width: 100%;
+            max-width: 960px;
+            text-align: center;
+            padding-top: 1.15rem;
+            font-size: 0.76rem;
+            color: #64748b;
+            flex-shrink: 0;
+        }
+        @media (max-width: 991.98px) {
+            .login-shell {
+                max-width: 520px;
+            }
+            .login-topbar,
+            .login-center-area,
+            .login-footer {
+                max-width: 520px;
+            }
+            .login-form-panel {
+                border-radius: 17px;
+                padding: 2.15rem 1.85rem;
+            }
+        }
+        @media (max-width: 575.98px) {
+            .login-page-wrapper {
+                padding: 1.25rem 0.875rem 1.5rem;
+            }
+            .login-topbar {
+                padding-bottom: 1rem;
+            }
+            .brand-logo-box {
+                width: 40px;
+                height: 40px;
+                font-size: 1.15rem;
+                border-radius: 10px;
+            }
+            .login-brand-title {
+                font-size: 1.05rem;
+            }
+            .login-form-panel {
+                padding: 1.65rem 1.25rem;
+            }
+            .login-options-row {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+        }
     </style>
 </head>
 <body>
-    <div class="login-shell row g-0">
-        <!-- Left Corporate Information Panel (Clean Light Surface) -->
-        <div class="col-lg-5 login-brand-panel d-none d-lg-flex">
-            <div>
-                <div class="d-flex align-items-center gap-3 mb-4">
-                    <div class="brand-logo-box">
-                        <i class="bi bi-buildings-fill"></i>
-                    </div>
-                    <div>
-                        <div class="fw-bold fs-5 text-dark lh-sm">OMS Enterprise</div>
-                        <span class="text-muted small">Corporate Management Suite</span>
-                    </div>
-                </div>
-
-                <h3 class="fw-bold text-dark lh-sm mb-3" style="letter-spacing: -0.025em;">
-                    Unified Office & Workforce Portal
-                </h3>
-                <p class="text-secondary small mb-4" style="line-height: 1.65;">
-                    Sign in to manage employees, attendance, leave workflows, payroll, projects, and internal operations from one secure corporate platform.
-                </p>
-
-                <div class="d-flex flex-column gap-3 mt-4">
-                    <div class="feature-row">
-                        <span class="feature-dot"><i class="bi bi-shield-check"></i></span>
-                        <div>
-                            <div class="fw-semibold text-dark small">Role-Based Access Control</div>
-                            <div class="text-muted" style="font-size: 0.78rem;">Dedicated workspaces for Admin, HR, Manager & Staff</div>
-                        </div>
-                    </div>
-                    <div class="feature-row">
-                        <span class="feature-dot"><i class="bi bi-wallet2"></i></span>
-                        <div>
-                            <div class="fw-semibold text-dark small">Payroll & Salary Slips</div>
-                            <div class="text-muted" style="font-size: 0.78rem;">Private compensation records and printable payslips</div>
-                        </div>
-                    </div>
-                    <div class="feature-row">
-                        <span class="feature-dot"><i class="bi bi-kanban"></i></span>
-                        <div>
-                            <div class="fw-semibold text-dark small">Projects, Tasks & CRM</div>
-                            <div class="text-muted" style="font-size: 0.78rem;">Department-scoped task boards and client operations</div>
-                        </div>
-                    </div>
-                    <div class="feature-row">
-                        <span class="feature-dot"><i class="bi bi-journal-text"></i></span>
-                        <div>
-                            <div class="fw-semibold text-dark small">Audit & Governance</div>
-                            <div class="text-muted" style="font-size: 0.78rem;">Full activity tracking, approvals, and recycle bin</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="pt-4 mt-4 border-top d-flex justify-content-between align-items-center text-muted" style="font-size: 0.75rem;">
-                <span>TechVision Global Enterprises</span>
-                <span class="fw-medium">v2.0</span>
-            </div>
-        </div>
-
-        <!-- Right White Login Form Panel -->
-        <div class="col-lg-7 login-form-panel d-flex flex-column justify-content-center">
-            <!-- Mobile Brand Header -->
-            <div class="d-flex align-items-center gap-2 mb-4 d-lg-none">
-                <div class="brand-logo-box" style="width: 40px; height: 40px; font-size: 1.2rem;">
+    <div class="login-page-wrapper">
+        <!-- Persistent Top OMS Logo & Branding Header -->
+        <header class="login-topbar">
+            <a href="{{ url_for('auth.login') }}" class="login-brand-link" aria-label="OMS Enterprise Home">
+                <span class="brand-logo-box">
                     <i class="bi bi-buildings-fill"></i>
-                </div>
-                <div>
-                    <div class="fw-bold text-dark lh-sm">OMS Enterprise</div>
-                    <span class="text-muted" style="font-size: 0.75rem;">Workplace Access Portal</span>
-                </div>
-            </div>
-
-            <div class="mb-4">
-                <span class="badge-soft-primary d-inline-flex align-items-center gap-1 mb-2">
-                    <i class="bi bi-lock-fill"></i> Secure Sign In
                 </span>
-                <h3 class="fw-bold text-dark mb-1" style="letter-spacing: -0.02em;">Welcome to Our Workplace</h3>
-                <p class="text-muted small mb-0">Enter your corporate username or work email to continue to your dashboard.</p>
-            </div>
+                <span>
+                    <span class="login-brand-title d-block">OMS Enterprise</span>
+                    <span class="login-brand-subtitle">Corporate Management Suite</span>
+                </span>
+            </a>
+            <span class="badge-soft-primary d-none d-sm-inline-flex align-items-center gap-1">
+                <i class="bi bi-shield-lock-fill"></i> Workplace Access Portal
+            </span>
+        </header>
 
-            {% with messages = get_flashed_messages(with_categories=true) %}
-                {% if messages %}
-                    {% for category, message in messages %}
-                        <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show small py-2 px-3 d-flex align-items-center gap-2" role="alert">
-                            <i class="bi {% if category == 'success' %}bi-check-circle-fill{% elif category == 'info' %}bi-info-circle-fill{% else %}bi-exclamation-triangle-fill{% endif %}"></i>
-                            <div class="flex-grow-1">{{ message }}</div>
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <!-- Safe Vertically Centered Main Card Area -->
+        <main class="login-center-area">
+            <div class="login-shell">
+                <div class="row g-0 align-items-stretch">
+                    <!-- Left Corporate Information Panel (Clean Light Surface) -->
+                    <div class="col-lg-5 login-brand-panel d-none d-lg-flex">
+                        <div>
+                            <div class="mb-3">
+                                <span class="badge-soft-primary d-inline-flex align-items-center gap-1">
+                                    <i class="bi bi-grid-1x2-fill"></i> Enterprise Edition
+                                </span>
+                            </div>
+
+                            <h3 class="fw-bold text-dark lh-sm mb-3" style="letter-spacing: -0.025em;">
+                                Unified Office &amp; Workforce Portal
+                            </h3>
+                            <p class="text-secondary small mb-4" style="line-height: 1.65;">
+                                Sign in to manage employees, attendance, leave workflows, payroll, projects, and internal operations from one secure corporate platform.
+                            </p>
+
+                            <div class="d-flex flex-column gap-3 mt-2">
+                                <div class="feature-row">
+                                    <span class="feature-dot"><i class="bi bi-shield-check"></i></span>
+                                    <div>
+                                        <div class="fw-semibold text-dark small">Role-Based Access Control</div>
+                                        <div class="text-muted" style="font-size: 0.78rem;">Protected workspaces tailored automatically to your account</div>
+                                    </div>
+                                </div>
+                                <div class="feature-row">
+                                    <span class="feature-dot"><i class="bi bi-wallet2"></i></span>
+                                    <div>
+                                        <div class="fw-semibold text-dark small">Payroll &amp; Salary Slips</div>
+                                        <div class="text-muted" style="font-size: 0.78rem;">Private compensation records and printable payslips</div>
+                                    </div>
+                                </div>
+                                <div class="feature-row">
+                                    <span class="feature-dot"><i class="bi bi-kanban"></i></span>
+                                    <div>
+                                        <div class="fw-semibold text-dark small">Projects, Tasks &amp; CRM</div>
+                                        <div class="text-muted" style="font-size: 0.78rem;">Department-scoped task boards and client operations</div>
+                                    </div>
+                                </div>
+                                <div class="feature-row">
+                                    <span class="feature-dot"><i class="bi bi-journal-text"></i></span>
+                                    <div>
+                                        <div class="fw-semibold text-dark small">Audit &amp; Governance</div>
+                                        <div class="text-muted" style="font-size: 0.78rem;">Full activity tracking, approvals, and recycle bin</div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                    {% endfor %}
-                {% endif %}
-            {% endwith %}
 
-            <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) }}" id="loginForm">
-                {{ form.hidden_tag() }}
-
-                <div class="mb-3">
-                    <label class="form-label" for="username_input">Username or Email Address</label>
-                    <div class="input-group login-input-group">
-                        <span class="input-group-text"><i class="bi bi-person"></i></span>
-                        {{ form.username_or_email(class="form-control", placeholder="name@company.com or username", id="username_input", required=True, autofocus=True, autocomplete="username") }}
+                        <div class="pt-3 mt-4 border-top d-flex justify-content-between align-items-center text-muted" style="font-size: 0.75rem;">
+                            <span>TechVision Global Enterprises</span>
+                            <span class="fw-medium">v2.0</span>
+                        </div>
                     </div>
-                    {% for error in form.username_or_email.errors %}
-                        <div class="text-danger small mt-1">{{ error }}</div>
-                    {% endfor %}
-                </div>
 
-                <div class="mb-3">
-                    <label class="form-label" for="password_input">Account Password</label>
-                    <div class="input-group login-input-group">
-                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
-                        {{ form.password(class="form-control border-end-0", placeholder="Enter your password", id="password_input", required=True, autocomplete="current-password") }}
-                        <button class="btn toggle-pw-btn" type="button" id="togglePasswordBtn" onclick="togglePasswordVisibility()" title="Show or hide password" aria-label="Toggle password visibility">
-                            <i class="bi bi-eye-slash" id="togglePasswordIcon"></i>
-                        </button>
+                    <!-- Right White Login Form Panel -->
+                    <div class="col-lg-7 login-form-panel d-flex flex-column justify-content-center">
+                        <div class="mb-4">
+                            <span class="badge-soft-primary d-inline-flex align-items-center gap-1 mb-2">
+                                <i class="bi bi-lock-fill"></i> Secure Sign In
+                            </span>
+                            <h3 class="fw-bold text-dark mb-1" style="letter-spacing: -0.02em;">Welcome to Our Workplace</h3>
+                            <p class="text-muted small mb-0">Enter your corporate username or work email to continue to your dashboard.</p>
+                        </div>
+
+                        {% with messages = get_flashed_messages(with_categories=true) %}
+                            {% if messages %}
+                                {% for category, message in messages %}
+                                    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show small py-2 px-3 d-flex align-items-center gap-2" role="alert">
+                                        <i class="bi {% if category == 'success' %}bi-check-circle-fill{% elif category == 'info' %}bi-info-circle-fill{% else %}bi-exclamation-triangle-fill{% endif %} flex-shrink-0"></i>
+                                        <div class="flex-grow-1">{{ message }}</div>
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                    </div>
+                                {% endfor %}
+                            {% endif %}
+                        {% endwith %}
+
+                        <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) }}" id="loginForm">
+                            {{ form.hidden_tag() }}
+
+                            <div class="mb-3">
+                                <label class="form-label" for="username_input">Username or Email Address</label>
+                                <div class="input-group login-input-group">
+                                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                    {{ form.username_or_email(class="form-control", placeholder="name@company.com or username", id="username_input", required=True, autofocus=True, autocomplete="username") }}
+                                </div>
+                                {% for error in form.username_or_email.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label" for="password_input">Account Password</label>
+                                <div class="input-group login-input-group">
+                                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                    {{ form.password(class="form-control border-end-0", placeholder="Enter your password", id="password_input", required=True, autocomplete="current-password") }}
+                                    <button class="btn toggle-pw-btn" type="button" id="togglePasswordBtn" onclick="togglePasswordVisibility()" title="Show or hide password" aria-label="Toggle password visibility">
+                                        <i class="bi bi-eye-slash" id="togglePasswordIcon"></i>
+                                    </button>
+                                </div>
+                                {% for error in form.password.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center login-options-row mb-4">
+                                <div class="form-check mb-0">
+                                    {{ form.remember_me(class="form-check-input", id="remember_me") }}
+                                    <label class="form-check-label small text-secondary" for="remember_me">Remember my device</label>
+                                </div>
+                                <a href="{{ url_for('auth.forgot_password') }}" class="small text-decoration-none text-primary fw-medium">
+                                    Forgot Password?
+                                </a>
+                            </div>
+
+                            <button type="submit" class="btn btn-login-submit w-100 d-flex align-items-center justify-content-center gap-2" id="loginSubmitBtn">
+                                <i class="bi bi-box-arrow-in-right"></i>
+                                <span>Sign In to OMS</span>
+                            </button>
+                        </form>
+
+                        <div class="mt-4 pt-3 border-top text-center text-muted" style="font-size: 0.76rem;">
+                            <i class="bi bi-shield-lock-fill text-primary me-1"></i>
+                            Encrypted Enterprise Authentication &bull; Permissions enforced automatically
+                        </div>
                     </div>
-                    {% for error in form.password.errors %}
-                        <div class="text-danger small mt-1">{{ error }}</div>
-                    {% endfor %}
                 </div>
-
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <div class="form-check mb-0">
-                        {{ form.remember_me(class="form-check-input", id="remember_me") }}
-                        <label class="form-check-label small text-secondary" for="remember_me">Remember my device</label>
-                    </div>
-                    <a href="{{ url_for('auth.forgot_password') }}" class="small text-decoration-none text-primary fw-medium">
-                        Forgot Password?
-                    </a>
-                </div>
-
-                <button type="submit" class="btn btn-login-submit w-100 d-flex align-items-center justify-content-center gap-2" id="loginSubmitBtn">
-                    <i class="bi bi-box-arrow-in-right"></i>
-                    <span>Sign In to OMS</span>
-                </button>
-            </form>
-
-            <div class="mt-4 pt-3 border-top text-center text-muted" style="font-size: 0.76rem;">
-                <i class="bi bi-shield-lock-fill text-primary me-1"></i>
-                Encrypted Enterprise Authentication &bull; Role permissions enforced automatically
             </div>
-        </div>
+        </main>
+
+        <footer class="login-footer">
+            &copy; TechVision Global Enterprises &bull; OMS Enterprise v2.0
+        </footer>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -298,10 +430,20 @@
                 icon.classList.replace('bi-eye', 'bi-eye-slash');
             }
         }
-        document.getElementById('loginForm').addEventListener('submit', function() {
-            const btn = document.getElementById('loginSubmitBtn');
-            btn.disabled = true;
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Signing In...';
+        const loginForm = document.getElementById('loginForm');
+        const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+        const defaultSubmitHtml = loginSubmitBtn.innerHTML;
+
+        loginForm.addEventListener('submit', function() {
+            loginSubmitBtn.disabled = true;
+            loginSubmitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Signing In...';
+        });
+
+        window.addEventListener('pageshow', function(event) {
+            if (event.persisted) {
+                loginSubmitBtn.disabled = false;
+                loginSubmitBtn.innerHTML = defaultSubmitHtml;
+            }
         });
     </script>
 </body>
