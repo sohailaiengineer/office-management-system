@@ -1,6 +1,5 @@
 import logging
 import os
-import ssl
 from datetime import timedelta
 from urllib.parse import parse_qsl, quote_plus, urlencode, urlparse, urlunparse
 from dotenv import load_dotenv
@@ -41,10 +40,19 @@ def _get_default_ca_path():
 
 def _normalize_mysql_uri_and_ssl(raw_uri):
     """
-    Normalizes a database URI for PyMySQL compatibility (including TiDB Cloud Starter).
-    PyMySQL does NOT accept `ssl_mode` as a URL query argument; instead it
-    requires `connect_args['ssl']`. This helper strips unsupported SSL query
-    params and returns (clean_uri, connect_args).
+    Normalizes a database URI for PyMySQL/SQLAlchemy compatibility (including TiDB Cloud Starter).
+
+    PyMySQL's Connection.__init__() does NOT accept `ssl_mode` (or `sslmode` / `ssl-mode`).
+    Leaving it in the URL query string raises:
+        TypeError: Connection.__init__() got an unexpected keyword argument 'ssl_mode'
+
+    This helper:
+    1. Strips all unsupported/raw SSL query params from the URL while preserving
+       scheme, username, password, host, port, and database name verbatim.
+    2. Configures proper TLS certificate verification using PyMySQL's supported
+       connect_args (`ssl_ca`, `ssl_verify_cert`, `ssl_verify_identity`) with the
+       certifi CA bundle (or an explicit CA path via `ssl_ca` / `DB_SSL_CA` / `MYSQL_SSL_CA`).
+    3. Leaves local MySQL connections (localhost / 127.0.0.1 without SSL flags) unchanged.
     """
     connect_args = {}
 
@@ -58,6 +66,8 @@ def _normalize_mysql_uri_and_ssl(raw_uri):
     clean_items = []
     ssl_mode = None
     ssl_ca = None
+    ssl_verify_cert = None
+    ssl_verify_identity = None
 
     for key, val in query_items:
         k_lower = key.lower()
@@ -65,12 +75,15 @@ def _normalize_mysql_uri_and_ssl(raw_uri):
             ssl_mode = val.upper()
         elif k_lower in ('ssl_ca', 'sslca'):
             ssl_ca = val
-        elif k_lower in ('ssl_verify_identity', 'ssl-verify-identity'):
-            if val.lower() in ('true', '1', 'yes'):
-                ssl_mode = ssl_mode or 'VERIFY_IDENTITY'
         elif k_lower in ('ssl_verify_cert', 'ssl-verify-cert'):
-            if val.lower() in ('true', '1', 'yes'):
-                ssl_mode = ssl_mode or 'VERIFY_CA'
+            ssl_verify_cert = val.lower() in ('true', '1', 'yes')
+        elif k_lower in ('ssl_verify_identity', 'ssl-verify-identity'):
+            ssl_verify_identity = val.lower() in ('true', '1', 'yes')
+        elif k_lower == 'tls':
+            if val.lower() in ('true', '1', 'yes', 'required', 'verify_identity'):
+                ssl_mode = ssl_mode or 'VERIFY_IDENTITY'
+            elif val.lower() in ('false', '0', 'no', 'disabled'):
+                ssl_mode = 'DISABLED'
         else:
             clean_items.append((key, val))
 
@@ -79,30 +92,38 @@ def _normalize_mysql_uri_and_ssl(raw_uri):
     ssl_ca = ssl_ca or os.environ.get('MYSQL_SSL_CA') or os.environ.get('DB_SSL_CA') or None
 
     hostname = (parsed.hostname or '').lower()
+    is_local = hostname in ('localhost', '127.0.0.1', '::1')
     is_tidb_cloud = hostname.endswith('.tidbcloud.com')
 
     if parsed.scheme.startswith('mysql'):
         connect_args['connect_timeout'] = int(os.environ.get('DB_CONNECT_TIMEOUT', 10))
 
-        # Auto-require verified TLS for TiDB Cloud Starter/Serverless public endpoints
-        if is_tidb_cloud and not ssl_mode and not ssl_ca:
-            ssl_mode = 'VERIFY_IDENTITY'
+        # Determine whether TLS should be enabled (never force TLS on local MySQL unless requested)
+        explicitly_disabled = ssl_mode in ('DISABLED', 'OFF', 'FALSE', '0')
+        tls_requested = (
+            bool(ssl_ca)
+            or bool(ssl_verify_cert)
+            or bool(ssl_verify_identity)
+            or (ssl_mode in ('VERIFY_IDENTITY', 'VERIFY_CA', 'REQUIRED', 'PREFERRED', 'TRUE', '1'))
+            or is_tidb_cloud
+        )
 
-        if ssl_ca:
-            connect_args['ssl'] = {'ca': ssl_ca}
-        elif ssl_mode in ('VERIFY_IDENTITY', 'VERIFY_CA', 'TRUE', 'REQUIRED', 'PREFERRED'):
-            ca_file = _get_default_ca_path()
-            if ssl_mode in ('VERIFY_IDENTITY', 'VERIFY_CA', 'TRUE') and ca_file:
-                ctx = ssl.create_default_context(cafile=ca_file)
-                if ssl_mode == 'VERIFY_CA':
-                    ctx.check_hostname = False
-                connect_args['ssl'] = ctx
+        if tls_requested and not explicitly_disabled and not (is_local and not ssl_ca and not ssl_mode):
+            ca_file = ssl_ca or _get_default_ca_path()
+            if ca_file:
+                connect_args['ssl_ca'] = ca_file
+                connect_args['ssl_verify_cert'] = True if ssl_verify_cert is None else ssl_verify_cert
+                if ssl_verify_identity is not None:
+                    connect_args['ssl_verify_identity'] = ssl_verify_identity
+                elif ssl_mode == 'VERIFY_CA':
+                    connect_args['ssl_verify_identity'] = False
+                else:
+                    connect_args['ssl_verify_identity'] = True
             else:
-                ctx = ssl.create_default_context()
-                if ssl_mode in ('REQUIRED', 'PREFERRED'):
-                    ctx.check_hostname = False
-                    ctx.verify_mode = ssl.CERT_NONE
-                connect_args['ssl'] = ctx
+                logger.warning(
+                    "[DB TLS] No CA bundle found (install `certifi` or set DB_SSL_CA) "
+                    "for verified TLS connection."
+                )
 
         # Ensure utf8mb4 charset is present
         if not any(k.lower() == 'charset' for k, _ in clean_items):
