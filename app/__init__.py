@@ -39,17 +39,28 @@ def create_app(config_name=None):
     def health():
         from flask import jsonify
         from sqlalchemy import text
-        db_status = 'unknown'
+        configured = bool(app.config.get('DATABASE_CONFIGURED', True))
+        if not configured:
+            return jsonify({
+                'status': 'degraded',
+                'app': 'OMS Enterprise',
+                'version': '2.0.0',
+                'database_configured': False,
+                'database': 'unconfigured'
+            }), 200
         try:
             db.session.execute(text('SELECT 1'))
             db_status = 'connected'
+            status_val = 'ok'
         except Exception:
             db.session.rollback()
             db_status = 'disconnected'
+            status_val = 'degraded'
         return jsonify({
-            'status': 'ok',
+            'status': status_val,
             'app': 'OMS Enterprise',
             'version': '2.0.0',
+            'database_configured': True,
             'database': db_status
         }), 200
 

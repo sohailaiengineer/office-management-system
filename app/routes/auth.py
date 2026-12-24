@@ -1,6 +1,8 @@
 from datetime import datetime
+import logging
 from flask import Blueprint, render_template, redirect, url_for, flash, request, session, current_app
 from itsdangerous import URLSafeTimedSerializer, SignatureExpired, BadTimeSignature
+from sqlalchemy.exc import OperationalError, SQLAlchemyError
 from app.extensions import db
 from app.models.auth import User, LoginHistory, Role
 from app.models.employee import Department
@@ -8,6 +10,8 @@ from app.forms.auth_forms import LoginForm, UserProfileForm, ChangePasswordForm
 from app.services.audit_service import log_audit
 from app.services.email_service import send_email_notification
 from app.utils.decorators import login_required, get_current_user
+
+logger = logging.getLogger(__name__)
 
 auth_bp = Blueprint('auth', __name__, url_prefix='/auth')
 
@@ -19,10 +23,21 @@ def login(dept_code=None):
 
     form = LoginForm()
     if form.validate_on_submit():
+        if not current_app.config.get('DATABASE_CONFIGURED', True):
+            logger.error("Login attempted while DATABASE_URL is not configured in production environment.")
+            flash('Database is not configured for this environment yet. Please contact the system administrator.', 'danger')
+            return render_template('auth/login.html', form=form), 503
+
         user_identifier = form.username_or_email.data.strip()
-        user = User.active_query().filter(
-            (User.username == user_identifier) | (User.email == user_identifier)
-        ).first()
+        try:
+            user = User.active_query().filter(
+                (User.username == user_identifier) | (User.email == user_identifier)
+            ).first()
+        except (OperationalError, SQLAlchemyError) as db_err:
+            db.session.rollback()
+            logger.error(f"Database error during login lookup: {type(db_err).__name__}")
+            flash('Unable to reach the database server right now. Please try again shortly or contact your administrator.', 'danger')
+            return render_template('auth/login.html', form=form), 503
 
         ip_addr = request.remote_addr or '127.0.0.1'
         u_agent = request.headers.get('User-Agent', '')[:255]
@@ -48,34 +63,39 @@ def login(dept_code=None):
             session['department_code'] = user.employee.department.code if user.employee and user.employee.department else ('ALL' if is_super_admin else 'GEN')
             session.permanent = form.remember_me.data
 
-            # Record Login History
-            history = LoginHistory(
-                user_id=user.id,
-                ip_address=ip_addr,
-                user_agent=u_agent,
-                status='Success',
-                created_by=user.id,
-                updated_by=user.id
-            )
-            db.session.add(history)
-            db.session.commit()
-
-            log_audit('LOGIN', 'users', user.id, None, {'username': user.username, 'portal': 'UNIVERSAL'}, user.id)
+            # Record Login History (non-fatal if logging fails)
+            try:
+                history = LoginHistory(
+                    user_id=user.id,
+                    ip_address=ip_addr,
+                    user_agent=u_agent,
+                    status='Success',
+                    created_by=user.id,
+                    updated_by=user.id
+                )
+                db.session.add(history)
+                db.session.commit()
+                log_audit('LOGIN', 'users', user.id, None, {'username': user.username, 'portal': 'UNIVERSAL'}, user.id)
+            except SQLAlchemyError:
+                db.session.rollback()
 
             flash(f'Welcome back, {user.first_name}!', 'success')
             next_page = request.args.get('next')
             return redirect(next_page or url_for('dashboard.index'))
         else:
             # Record failed login
-            history = LoginHistory(
-                user_id=user.id if user else None,
-                ip_address=ip_addr,
-                user_agent=u_agent,
-                status='Failed',
-                failure_reason='Invalid credentials provided'
-            )
-            db.session.add(history)
-            db.session.commit()
+            try:
+                history = LoginHistory(
+                    user_id=user.id if user else None,
+                    ip_address=ip_addr,
+                    user_agent=u_agent,
+                    status='Failed',
+                    failure_reason='Invalid credentials provided'
+                )
+                db.session.add(history)
+                db.session.commit()
+            except SQLAlchemyError:
+                db.session.rollback()
 
             flash('Invalid username/email or password.', 'danger')
 
